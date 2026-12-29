@@ -1,0 +1,28 @@
+services:
+  voice:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    expose:
+      - '8000'
+    environment:
+      MODEL_DIR: '/opt/models/model'
+      MODEL_LABEL: 'large-v3-turbo'
+      DEFAULT_LANGUAGE: '${DEFAULT_LANGUAGE:-fr}'
+      CPU_THREADS: '${CPU_THREADS:-16}'
+      NUM_WORKERS: '${NUM_WORKERS:-2}'
+      MAX_CONCURRENT: '${MAX_CONCURRENT:-4}'
+      MAX_UPLOAD_MB: '${MAX_UPLOAD_MB:-25}'
+      RATE_LIMIT_PER_5MIN: '${RATE_LIMIT_PER_5MIN:-60}'
+      TZ: 'Europe/Paris'
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; r=urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5); sys.exit(0 if r.status==200 else 1)"
+      interval: 15s
+      timeout: 5s
+      retries: 10
+      start_period: 120s
