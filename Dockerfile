@@ -12,7 +12,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 RUN pip install --no-cache-dir \
       "faster-whisper==1.2.1" \
-      "av<15" \
       "fastapi>=0.115,<1.0" \
       "uvicorn[standard]>=0.30,<1.0" \
       "python-multipart>=0.0.9,<1.0"
