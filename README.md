@@ -27,3 +27,5 @@ Ce service implémente exactement ce contrat (sur `/audio/transcriptions` **et**
 1. Installer OpenWhispr depuis les Releases GitHub officielles.
 2. `Settings` → `Transcription` → mode `Self-Hosted`.
 3. `Server URL` : `https://voice.medicalcity.ai` (ou `https://voice.medicalcity.ai/v1`). `Model` : vide ou `large-v3-turbo`.
+
+- `FR_INITIAL_PROMPT` : prompt contextuel français appliqué par défaut pour la terminologie médicale (inchangé si le client envoie son propre champ `prompt` ; mettre une valeur vide pour désactiver).

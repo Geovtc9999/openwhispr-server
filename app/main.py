@@ -124,11 +124,16 @@ def _transcribe_sync(data: bytes, filename: str, language: str | None, prompt: s
         with wave.open(wav_path, "rb") as wf:
             pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
 
+        fr_default_prompt = os.environ.get(
+            "FR_INITIAL_PROMPT",
+            "Transcription médicale en français. Termes fréquents : INR, AVK, warfarine, AOD, paracétamol, metformine, fibrillation auriculaire.",
+        ).strip()
+        effective_prompt = (prompt or "").strip() or (fr_default_prompt if lang == "fr" else None)
         common = dict(
             language=lang,
             beam_size=5,
             condition_on_previous_text=False,
-            initial_prompt=(prompt or "").strip() or None,
+            initial_prompt=effective_prompt,
         )
         try:
             segments, _info = model.transcribe(pcm, vad_filter=True, vad_parameters={"min_silence_duration_ms": 400}, **common)
