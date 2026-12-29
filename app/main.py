@@ -4,7 +4,10 @@ import subprocess
 import tempfile
 import threading
 import time
+import wave
 from collections import defaultdict, deque
+
+import numpy as np
 
 from fastapi import FastAPI, File, Form, Request, UploadFile
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
@@ -118,6 +121,9 @@ def _transcribe_sync(data: bytes, filename: str, language: str | None, prompt: s
         elif lang.startswith("auto") or not re.fullmatch(r"[a-z]{2,3}(-[a-zA-Z0-9]+)?", lang):
             lang = None
 
+        with wave.open(wav_path, "rb") as wf:
+            pcm = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0
+
         common = dict(
             language=lang,
             beam_size=5,
@@ -125,10 +131,10 @@ def _transcribe_sync(data: bytes, filename: str, language: str | None, prompt: s
             initial_prompt=(prompt or "").strip() or None,
         )
         try:
-            segments, _info = model.transcribe(wav_path, vad_filter=True, vad_parameters={"min_silence_duration_ms": 400}, **common)
+            segments, _info = model.transcribe(pcm, vad_filter=True, vad_parameters={"min_silence_duration_ms": 400}, **common)
             parts = [seg.text.strip() for seg in segments if seg.text and seg.text.strip()]
         except Exception:
-            segments, _info = model.transcribe(wav_path, vad_filter=False, **common)
+            segments, _info = model.transcribe(pcm, vad_filter=False, **common)
             parts = [seg.text.strip() for seg in segments if seg.text and seg.text.strip()]
         return " ".join(p for p in parts if p).strip()
     finally:
